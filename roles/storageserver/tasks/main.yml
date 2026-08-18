@@ -1,0 +1,33 @@
+---
+- name: Install NFS server
+  dnf:
+    name: nfs-utils
+    state: present
+
+- name: Create a Shared Storage Directory
+  file:
+    path: /mnt/shared_storage
+    state: directory
+    mode: '0777'
+
+- name: Configure NFS export
+  lineinfile:
+    path: /etc/exports
+    line: '/mnt/shared_storage *(rw,sync,no_root_squash)'
+    create: true
+    state: present
+
+- name: Start and Enable NFS SERVICE
+  service:
+    name: nfs-server
+    state: started
+    enabled: true
+
+- name: Apply NFS exports
+  command: exportfs -rav
+
+- name: Allow NFS services in firewalld
+  command: firewall-cmd --permanent --add-service=nfs --add-service=rpc-bind --add-service=mountd
+
+- name: Reload firewall
+  command: firewall-cmd --reload

@@ -1,0 +1,49 @@
+---
+- name: Install Base Essential Packages
+  ansible.builtin.dnf:
+    name:
+      - epel-release
+      - vim
+      - curl
+      - wget
+      - tar
+      - net-tools
+      - chrony
+    state: present
+
+- name: Ensure Chronyd is enabled and running
+  ansible.builtin.service:
+    name: chronyd
+    state: started
+    enabled: true
+
+- name: Set system time to Asia/Baghdad
+  ansible.builtin.command: timedatectl set-timezone Asia/Baghdad
+- name: Enable ssh through firewalld
+  ansible.builtin.command: firewall-cmd --permanent --add-service=ssh
+
+- name: Ensure rsyslog is installed on clients
+  ansible.builtin.dnf:
+    name: rsyslog
+    state: present
+
+- name: Forward all logs to central logserver
+  ansible.builtin.lineinfile:
+    path: /etc/rsyslog.conf
+    line: '*.* @192.168.0.109:514'
+    state: present
+
+- name: Restart rsyslog to apply forwarding rule
+  ansible.builtin.service:
+    name: rsyslog
+    state: restarted
+    enabled: true
+- name: Reload firewalld
+  ansible.builtin.command: firewall-cmd --reload
+
+- name: Create system admin user
+  user:
+    name: devop
+    group: wheel
+    append: true
+    state: present

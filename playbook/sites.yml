@@ -1,0 +1,17 @@
+---
+- name: Configure All server
+  hosts: all
+  roles:
+    - common
+- name: Set up Webserver
+  hosts: webserver
+  roles:
+    - webserver
+- name: Set up Storage server
+  hosts: storageserver
+  roles:
+    - storageserver
+- name: Set up Log server
+  hosts: logserver
+  roles:
+    - logserver

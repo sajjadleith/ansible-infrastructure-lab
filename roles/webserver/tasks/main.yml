@@ -1,0 +1,46 @@
+---
+- name: Install apache server
+  dnf:
+    name: httpd
+    state: present
+- name: Start httpd service
+  service:
+    name: httpd
+    state: started
+    enabled: true
+    
+- name: enable in the firewall
+  command: firewall-cmd --permanent --add-service=http
+
+- name: Ensure nfs-utils is installed on webserver
+  ansible.builtin.dnf:
+    name: nfs-utils
+    state: present
+
+- name: Create uploads directory in webroot
+  file:
+    path: /var/www/html/uploads
+    state: directory
+    owner: apache
+    group: apache
+
+- name: Mount shared NFS directory to webserver
+  ansible.posix.mount:
+    path: /var/www/html/uploads
+    src: "192.168.0.108:/mnt/shared_storage"
+    fstype: nfs
+    opts: defaults
+    state: mounted
+
+- name: Install SELinux management Python tools
+  ansible.builtin.dnf:
+    name:
+      - python3-libsemanage
+      - policycoreutils-python-utils
+    state: present
+
+- name: Allow Apache to read/write NFS storage
+  ansible.posix.seboolean:
+    name: httpd_use_nfs
+    state: true
+    persistent: true

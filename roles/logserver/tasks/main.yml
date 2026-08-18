@@ -1,0 +1,41 @@
+---
+- name: Install rsyslog package
+  ansible.builtin.dnf:
+    name: rsyslog
+    state: present
+
+- name: Enable UDP syslog reception module
+  ansible.builtin.lineinfile:
+    path: /etc/rsyslog.conf
+    regexp: '^#?module\(load="imudp"\)'
+    line: 'module(load="imudp")'
+
+- name: Enable UDP syslog port 514
+  ansible.builtin.lineinfile:
+    path: /etc/rsyslog.conf
+    regexp: '^#?input\(type="imudp" port="514"\)'
+    line: 'input(type="imudp" port="514")'
+
+- name: Enable TCP syslog reception module
+  ansible.builtin.lineinfile:
+    path: /etc/rsyslog.conf
+    regexp: '^#?module\(load="imtcp"\)'
+    line: 'module(load="imtcp")'
+
+- name: Enable TCP syslog port 514
+  ansible.builtin.lineinfile:
+    path: /etc/rsyslog.conf
+    regexp: '^#?input\(type="imtcp" port="514"\)'
+    line: 'input(type="imtcp" port="514")'
+
+- name: Ensure rsyslog is restarted and enabled
+  ansible.builtin.service:
+    name: rsyslog
+    state: restarted
+    enabled: true
+
+- name: Allow syslog ports in firewalld
+  ansible.builtin.command: firewall-cmd --permanent --add-port=514/udp --add-port=514/tcp
+
+- name: Reload firewalld
+  ansible.builtin.command: firewall-cmd --reload
